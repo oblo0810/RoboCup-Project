@@ -1,8 +1,11 @@
 import os
+from typing import Any
+
 import matplotlib.pyplot as plt
 import matplotlib.image as mpimg
 from PIL import Image
 import numpy as np
+from pathlib import Path
 
 def print_folder_structure(data_path, indent="", max_files=3, include_files=True):
     """
@@ -107,4 +110,28 @@ def plot_shape_images(data_path, shape, num_images=10, figsize=(20, 2)):
     plt.tight_layout()
     plt.show()
     
-    print(f"Displayed {len(selected_images)} MNIST {shape} images")
+    print(f"Displayed {len(selected_images)} {shape} images")
+    
+def get_shape_png_paths(data_path: str) -> tuple[list[Path], list[str]]:
+    """
+    Returns all data samples at a given relative path
+    :param data_path: Relative Path to the data directory
+    :return: all image paths and labels
+    """
+    base_path = Path(data_path) / "1" / "shapes"
+    image_paths = []
+    labels = []
+    
+    for shape in ["circles", "squares", "triangles"]:
+        shape_path = base_path / shape
+        if not Path.exists(shape_path):
+            continue
+        for img_name in os.listdir(shape_path):
+            if img_name.endswith(".png"):
+                image_paths.append(shape_path / img_name)
+                labels.append(shape)
+
+    return image_paths, labels
+
+        
+        
