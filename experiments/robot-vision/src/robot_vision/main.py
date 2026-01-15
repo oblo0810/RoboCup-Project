@@ -1,5 +1,5 @@
 # from naoqi import ALProxy
-from config import IP, PORT
+from config import IP, PORT, IP_2
 #
 # print("hello World")
 #
@@ -14,6 +14,7 @@ from PIL import Image
 
 
 from naoqi import ALProxy
+from robot_vision.tic_tac_toe import classifyNaoImage
 
 
 def showNaoImage(IP, PORT):
@@ -65,3 +66,4 @@ if __name__ == '__main__':
     IP = sys.argv[1]
 
   naoImage = showNaoImage(IP, PORT)
+  classifyNaoImage(IP, PORT)

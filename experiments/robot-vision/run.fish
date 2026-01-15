@@ -8,4 +8,4 @@ set -gx PYTHONPATH $PYTHONPATH ~/Documents/Studium/RoboCup/hands_on_nao/pynaoqi/
 set -gx PYTHONPATH $PYTHONPATH (pwd)/src
 
 # 3. Run the module (referencing it by the package name, not the src folder)
-python -m robot_vision.server_test
+python -m robot_vision.main
