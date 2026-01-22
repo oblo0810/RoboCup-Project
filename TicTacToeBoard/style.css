@@ -23,6 +23,48 @@ html, body {
   background-repeat: no-repeat;
 }
 
+/* --- Game Over Overlay --- */
+#game-over {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  /*display: flex;*/
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.game-over-content {
+  background: white;
+  padding: 32px 40px;
+  border-radius: 16px;
+  text-align: center;
+  min-width: 260px;
+}
+
+.game-over-content h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+
+#play-again {
+  padding: 12px 24px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+#play-again:active {
+  transform: scale(0.97);
+}
+
+.hidden {
+  display: none;
+}
+
 /* 🔒 lock every cell */
 .cell {
   width: 100%;
