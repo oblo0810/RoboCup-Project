@@ -3,7 +3,7 @@ const gameOverOverlay = document.getElementById("game-over");
 const gameOverTitle = document.getElementById("game-over-title");
 const playAgainBtn = document.getElementById("play-again");
 
-
+let startingPlayer = -1;
 let currentPlayer = -1;
 
 function enterFullscreen() {
@@ -19,32 +19,32 @@ document.addEventListener("click", enterFullscreen, { once: true });
 const board = document.getElementById("board");
 const boardState = [[0,0,0],[0,0,0],[0,0,0]]
 let gameOver = false;
-let winner = "draw";
+let winner = 0;
 
 cells.forEach((cell, index) => {
-    cell.className = "cell";
-    cell.dataset.filled = "false";
-    cell.addEventListener("click", () => {
-      if (cell.dataset.filled === "true" || gameOver) {
-        return;
-      }
-      const row = Math.floor(index / 3)
-      const col = index % 3
+  cell.className = "cell";
+  cell.dataset.filled = "false";
+  cell.addEventListener("click", () => {
+    if (cell.dataset.filled === "true" || gameOver) {
+      return;
+    }
+    const row = Math.floor(index / 3)
+    const col = index % 3
 
-      if (currentPlayer === -1) {
-        cell.appendChild(createCircle());
-        boardState[row][col] = -1;
-        currentPlayer = 1;
-      } else if (currentPlayer === 1) {
-        cell.appendChild(createTriangle());
-        boardState[row][col] = 1;
-        currentPlayer = -1;
-      }
-      cell.dataset.filled = "true";
-      console.table(boardState);
-      checkGameState();
-    });
-    board.appendChild(cell);
+    if (currentPlayer === -1) {
+      cell.appendChild(createCircle());
+      boardState[row][col] = -1;
+      currentPlayer = 1;
+    } else if (currentPlayer === 1) {
+      cell.appendChild(createTriangle());
+      boardState[row][col] = 1;
+      currentPlayer = -1;
+    }
+    cell.dataset.filled = "true";
+    console.table(boardState);
+    checkGameState();
+  });
+  board.appendChild(cell);
 });
 
 // ---------- SVG creators ----------
@@ -87,11 +87,11 @@ function checkGameState() {
     let columns = boardState[0][i] + boardState[1][i] + boardState[2][i];
 
   if (rows === 3 || columns === 3) {
-    winner = "triangle";
+    winner = 1;
     gameOver = true;
     break;
   } else if (rows === -3 || columns === -3) {
-    winner = "circle";
+    winner = -1;
     gameOver = true;
     break;
   }
@@ -100,21 +100,21 @@ function checkGameState() {
     diag2 += boardState[i][2-i];
   }
   if (diag1 == 3 || diag2 == 3) {
-    winner = "triangle";
+    winner = 1;
     gameOver = true;
   } else if (diag1 == -3 || diag2 == -3) {
-    winner = "circle";
+    winner = -1;
     gameOver = true;
   } else if (!boardState.some(row => row.includes(0)) && !gameOver) {
-    winner = "draw";
+    winner = 0;
     gameOver = true;
   }
-  
+
   if (gameOver) {
     console.log("Winner:", winner);
-    if (winner === "circle") {
+    if (winner === -1) {
       gameOverTitle.textContent = "Circle won!";
-    } else if (winner === "triangle") {
+    } else if (winner === 1) {
       gameOverTitle.textContent = "Triangle won!";
     } else {
       gameOverTitle.textContent = "It's a draw!";
@@ -133,8 +133,13 @@ function resetGame() {
   }
 
   gameOver = false;
-  winner = "draw";
-  currentPlayer = -1;
+  if (startingPlayer === winner || winner === 0) {
+    startingPlayer *= (-1);
+    console.log("Changed the starting Player to: ", startingPlayer);
+  }
+  winner = 0;
+  currentPlayer = startingPlayer;
+  console.log("Current Player is: ", currentPlayer);
 
   // reset UI
   cells.forEach(cell => {
