@@ -1,0 +1,42 @@
+[project]
+name = "visionttt"
+version = "0.1.0"
+description = "CV-powered Tic-Tac-Toe digitizer and solver"
+readme = "README.md"
+authors = [
+    { name = "oblo0810", email = "oleboelling@pm.me" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "flask>=3.1.2",
+    "imutils>=0.5.4",
+    "kagglehub>=0.3.13",
+    "matplotlib>=3.10.0",
+    "numpy>=2.0.0",
+    "opencv-contrib-python>=4.10.0",
+    "pillow>=11.0.0",
+    "scikit-image>=0.25.0",
+    "torch>=2.5.0",
+    "tqdm>=4.67.1",
+]
+
+[project.scripts]
+visionttt = "visionttt.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.9.16,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+    "pip>=25.3",
+    "pytest>=9.0.2",
+    "pytest-benchmark>=5.2.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests", "benchmarks"]
+python_files = ["test_*.py", "bench_*.py"]
+python_functions = ["test_*", "bench_*"]
