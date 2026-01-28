@@ -1,4 +1,4 @@
-from config import IP, IP_2, PORT, SERVER_URL
+from config import IP, IP_2, PLAYER_TAG, PORT, SERVER_URL
 
 import sys
 import time
@@ -10,22 +10,28 @@ from PIL import Image
 
 
 from naoqi import ALProxy
-from robot_vision.config import CONFIDENCE_NEEDED
+from robot_vision.config import CONFIDENCE_NEEDED, STARTING
 
 
 class TicTacToeRobot:
     def __init__(self):
-        self.board_history = []
-        # Stores the amount of boards in a row that have been the same.
-        self.confidence = 1
+        self.board_recognize_history = []
+        self.state_history = []  # holds only "true" states, meaning they have been verified
+        self.confidence = 1  # Stores the amount of equivalent boards in a row
+        self.game_state = (
+            0  # 0 = game is running, 1 = Triangle won, -1 = circle won, 2 = draw
+        )
 
     def calculate_confidence(self):
-        if len(self.board_history) >= 2:
-            if self.board_history[-2] == self.board_history[-1]:
+        if len(self.board_recognize_history) >= 2:
+            if self.board_recognize_history[-2] == self.board_recognize_history[-1]:
                 self.confidence += 1
                 return self.confidence
         self.confidence = 1
         return self.confidence
+
+    def myTurn(self):
+        return len(self.state_history) % 2 == STARTING
 
     def classifyNaoImage(self, IP, PORT):
         """
@@ -74,7 +80,7 @@ class TicTacToeRobot:
         try:
             print("Sending Image to Vision Server")
             files = {"image": ("cam_capture.png", byte_io, "image/png")}
-            payload = {"player": 1}
+            payload = {"player": PLAYER_TAG}
 
             response = requests.post(SERVER_URL, files=files, data=payload)
 
@@ -82,11 +88,30 @@ class TicTacToeRobot:
                 result = response.json()
                 best_move = result.get("best_move")
                 board = result.get("board")
-                self.board_history.append(board)
+                game_state = result.get("game_state")
+                self.board_recognize_history.append(board)
                 print("Success!")
                 if self.calculate_confidence() >= CONFIDENCE_NEEDED:
                     print("Best Move: ", best_move)
                     print("Board: ", board)
+                    self.game_state = game_state
+
+                    if game_state == PLAYER_TAG:
+                        print("I have won!")
+                    elif game_state == -PLAYER_TAG:
+                        print("I have lost")
+                    elif game_state == 2:
+                        print("It is a draw")
+
+                    # Check if the board is in a new state and if so add it to the state history
+                    if board not in self.state_history:
+                        self.state_history.append(board)
+
+                    # Check if it is our turn and if so play
+                    if self.myTurn():
+                        print(
+                            "We still need to add some way to interact with the board but the robot would be doing a move now if he could."
+                        )
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:
