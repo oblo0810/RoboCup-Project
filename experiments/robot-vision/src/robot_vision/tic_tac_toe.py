@@ -29,7 +29,7 @@ class TicTacToeRobot:
 
     def classifyNaoImage(self, IP, PORT):
         """
-        First get an image from Nao, then show it on the screen with PIL.
+        Gets an image from NAO and sends it to the server for classification
         """
 
         camProxy = ALProxy("ALVideoDevice", IP, PORT)
