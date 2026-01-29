@@ -3,8 +3,8 @@ const gameOverOverlay = document.getElementById("game-over");
 const gameOverTitle = document.getElementById("game-over-title");
 const playAgainBtn = document.getElementById("play-again");
 
-let startingPlayer = -1;
-let currentPlayer = -1;
+let startingPlayer = 1; // triangle starts
+let currentPlayer = 1;
 
 function enterFullscreen() {
   if (!document.fullscreenElement) {
@@ -133,13 +133,12 @@ function resetGame() {
   }
 
   gameOver = false;
-  if (startingPlayer === winner || winner === 0) {
-    startingPlayer *= (-1);
-    console.log("Changed the starting Player to: ", startingPlayer);
-  }
+  // if (startingPlayer === winner || winner === 0) {
+  //   startingPlayer *= (-1);
+  //   console.log("Changed the starting Player to: ", startingPlayer);
+  // }
   winner = 0;
   currentPlayer = startingPlayer;
-  console.log("Current Player is: ", currentPlayer);
 
   // reset UI
   cells.forEach(cell => {
