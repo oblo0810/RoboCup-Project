@@ -1,0 +1,16 @@
+{
+  "duration": 0.6,
+  "joints": {
+    "LShoulderPitch": 0.9,
+    "LShoulderRoll": 0.15,
+    "LElbowYaw": -1.2,
+    "LElbowRoll": -0.5,
+    "LWristYaw": 0.0,
+
+    "RShoulderPitch": 0.9,
+    "RShoulderRoll": -0.15,
+    "RElbowYaw": 1.2,
+    "RElbowRoll": 0.5,
+    "RWristYaw": 0.0
+  }
+}

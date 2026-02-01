@@ -12,9 +12,10 @@ class TicTacToeTapAgent(object):
         self.motion = ALProxy("ALMotion", robot_ip, port)
 
         try:
-            self.motion.wakeUp()
+            self.motion.setStiffnesses("LArm", 1.0)
+            self.motion.setStiffnesses("RArm", 1.0)
         except Exception as e:
-            print("wakeUp failed:", e)
+            print("setStiffnesses failed:", e)
 
         self.state = "idle"
         self.queue = []
@@ -87,10 +88,10 @@ class TicTacToeTapAgent(object):
             print("Stopping TapAgent...")
         finally:
             try:
-                self.motion.rest()
+                self.motion.setStiffnesses("LArm", 0.0)
+                self.motion.setStiffnesses("RArm", 0.0)
             except Exception:
                 pass
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--ip", type=str, default=IP)
