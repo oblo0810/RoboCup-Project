@@ -112,7 +112,7 @@ class TicTacToeRobot:
                     # Check if it is our turn and if so play
                     if self.myTurn():
                        col, row = best_move
-                       self.TapAgent.move_to_cell(col,row)
+                       self.TapAgent.request_tap(col,row)
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:
