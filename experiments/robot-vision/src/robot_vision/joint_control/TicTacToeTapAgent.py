@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import time
 import argparse
+import threading
 from naoqi import ALProxy
 from config import IP, PORT
 
@@ -22,10 +23,11 @@ RIGHT_ARM_POS = {
 
 
 class TicTacToeTapAgent(object):
-    def __init__(self, robot_ip=IP, port=PORT, space_name="TORSO"):
+    def __init__(self, robot_ip=IP, port=PORT, space_name="TORSO",min_interval=0.8):
         self.robot_ip = robot_ip
         self.port = port
         self.motion = ALProxy("ALMotion", robot_ip, port)
+        self.posture = ALProxy("ALRobotPosture", robot_ip, port) 
 
         space_name = (space_name or "TORSO").upper()
         if space_name == "WORLD":
@@ -35,12 +37,21 @@ class TicTacToeTapAgent(object):
         else:
             self.space = self.motion.FRAME_TORSO
         self.axis_mask = 63  
+        # 3x3 memory: done[row][col]
+        self.done = [[False, False, False],
+                     [False, False, False],
+                     [False, False, False]] 
+        # blocking / safety
+        self.lock = threading.Lock()
+        self.min_interval = float(min_interval)
+        self._last_move_ts = 0.0
         try:
             self.motion.wakeUp()
             self.motion.setStiffnesses("LArm", 1.0)
             self.motion.setStiffnesses("RArm", 1.0)
         except Exception as e:
             print("init stiffness failed: %s" % (e,))
+
     def shutdown(self):
         try:
             self.motion.setStiffnesses("LArm", 0.0)
@@ -48,6 +59,32 @@ class TicTacToeTapAgent(object):
         except Exception:
             pass
 
+    def reset_board(self):
+        for r in range(3):
+            for c in range(3):
+                self.done[r][c] = False
+    
+    def request_tap(self, col, row, speed=0.25, settle=0.4,hold_time = 1.0,return_speed=1):
+        if col < 0 or col > 2 or row < 0 or row > 2:
+            return False
+        with self.lock:
+            # already tapped -> ignore spam
+            if self.done[row][col]:
+                return False
+            # rate limit (blocking)
+            now = time.time()
+            wait = (self._last_move_ts + self.min_interval) - now
+            if wait > 0:
+                time.sleep(wait)
+            # execute + mark done
+            self.move_to_cell(col, row, speed=speed, settle=settle)
+            self.done[row][col] = True
+
+            time.sleep(float(hold_time))
+            self.move_to_rest(return_speed)
+            self._last_move_ts = time.time()
+            return True
+        
     def move_to_cell(self, col, row, speed=0.25, settle=0.4):
         key = (int(col), int(row))
 
@@ -61,7 +98,9 @@ class TicTacToeTapAgent(object):
             raise ValueError("No pose for cell (%d,%d)" % key)
         self.motion.setPositions(effector, self.space, [pose6d], float(speed), self.axis_mask)
         time.sleep(float(settle))
-
+    
+    def move_to_rest(self, speed=0.3):
+        self.posture.goToPosture("Sit", speed)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -72,8 +111,13 @@ if __name__ == "__main__":
 
     agent = TicTacToeTapAgent(robot_ip=args.ip, port=args.port, space_name=args.space)
     try:
-        agent.move_to_cell(0, 0)
-        agent.move_to_cell(1, 2)
-        agent.move_to_cell(2, 1)
+         # Use request_tap instead of move_to_cell:
+        agent.request_tap(0, 0)
+        agent.request_tap(1, 2)
+        agent.request_tap(2, 1)
+        # spam: will be ignored because already done
+        for _ in range(50):
+            ok = agent.request_tap(0, 0)
+            # ok will be False
     finally:
         agent.shutdown()
