@@ -107,11 +107,11 @@ class TicTacToeRobot:
                     if board not in self.state_history:
                         self.state_history.append(board)
 
-                    # Check if it is our turn and if so play
-                    if self.myTurn():
-                        print(
-                            "We still need to add some way to interact with the board but the robot would be doing a move now if he could."
-                        )
+                        # Check if it is our turn and if so play
+                        if self.myTurn():
+                            print(
+                                "We still need to add some way to interact with the board but the robot would be doing a move now if he could."
+                            )
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:
