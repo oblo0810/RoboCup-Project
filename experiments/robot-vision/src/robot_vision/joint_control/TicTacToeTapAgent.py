@@ -22,10 +22,11 @@ RIGHT_ARM_POS = {
 
 
 class TicTacToeTapAgent(object):
-    def __init__(self, robot_ip=IP, port=PORT, space_name="TORSO"):
+    def __init__(self, robot_ip=IP, port=PORT, space_name="TORSO", min_interval=1.0):
         self.robot_ip = robot_ip
         self.port = port
         self.motion = ALProxy("ALMotion", robot_ip, port)
+        self.posture = ALProxy("ALRobotPosture", robot_ip, port) 
 
         space_name = (space_name or "TORSO").upper()
         if space_name == "WORLD":
@@ -35,12 +36,15 @@ class TicTacToeTapAgent(object):
         else:
             self.space = self.motion.FRAME_TORSO
         self.axis_mask = 63  
+        self.min_interval = float(min_interval)
+        self._last_move_ts = 0.0 
         try:
             self.motion.wakeUp()
             self.motion.setStiffnesses("LArm", 1.0)
             self.motion.setStiffnesses("RArm", 1.0)
         except Exception as e:
             print("init stiffness failed: %s" % (e,))
+
     def shutdown(self):
         try:
             self.motion.setStiffnesses("LArm", 0.0)
@@ -48,9 +52,20 @@ class TicTacToeTapAgent(object):
         except Exception:
             pass
 
+    def request_tap(self, col, row, speed=0.25, settle=0.4, hold_time=1.0, return_speed=0.5):
+        now = time.time()
+        wait = (self._last_move_ts + self.min_interval) - now
+        if wait > 0:
+            time.sleep(wait)
+        self.move_to_cell(col, row, speed=speed, settle=settle)
+        time.sleep(float(hold_time))
+        self.move_to_rest(return_speed)
+        self._last_move_ts = time.time()
+        return True
+
+
     def move_to_cell(self, col, row, speed=0.25, settle=0.4):
         key = (int(col), int(row))
-
         if key in LEFT_ARM_POS:
             effector = "LArm"
             pose6d = LEFT_ARM_POS[key]
@@ -62,18 +77,21 @@ class TicTacToeTapAgent(object):
         self.motion.setPositions(effector, self.space, [pose6d], float(speed), self.axis_mask)
         time.sleep(float(settle))
 
+    def move_to_rest(self, speed=0.3):
+        self.posture.goToPosture("Sit", speed)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--ip", type=str, default=IP)
     parser.add_argument("--port", type=int, default=PORT)
-    parser.add_argument("--space", type=str, default="TORSO")  # MUST match your getPosition frame
+    parser.add_argument("--space", type=str, default="TORSO")  
     args = parser.parse_args()
-
     agent = TicTacToeTapAgent(robot_ip=args.ip, port=args.port, space_name=args.space)
     try:
-        agent.move_to_cell(0, 0)
-        agent.move_to_cell(1, 2)
-        agent.move_to_cell(2, 1)
+        agent.request_tap(0, 0)
+        agent.request_tap(1, 2)
+        agent.request_tap(2, 1)
+        for _ in range(50):
+            ok = agent.request_tap(0, 0)
     finally:
         agent.shutdown()
