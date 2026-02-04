@@ -106,18 +106,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--ip", type=str, default=IP)
     parser.add_argument("--port", type=int, default=PORT)
-    parser.add_argument("--space", type=str, default="TORSO")  # MUST match your getPosition frame
+    parser.add_argument("--space", type=str, default="TORSO")
     args = parser.parse_args()
 
     agent = TicTacToeTapAgent(robot_ip=args.ip, port=args.port, space_name=args.space)
     try:
-         # Use request_tap instead of move_to_cell:
         agent.request_tap(0, 0)
         agent.request_tap(1, 2)
         agent.request_tap(2, 1)
-        # spam: will be ignored because already done
         for _ in range(50):
             ok = agent.request_tap(0, 0)
-            # ok will be False
     finally:
         agent.shutdown()
