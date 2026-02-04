@@ -11,6 +11,7 @@ from PIL import Image
 
 from naoqi import ALProxy
 from robot_vision.config import CONFIDENCE_NEEDED, STARTING
+from robot_vision.joint_control.TicTacToeTapAgent import TicTacToeTapAgent
 
 
 class TicTacToeRobot:
@@ -21,6 +22,7 @@ class TicTacToeRobot:
         self.game_state = (
             0  # 0 = game is running, 1 = Triangle won, -1 = circle won, 2 = draw
         )
+        self.TapAgent = TicTacToeTapAgent(robot_ip=IP, port=PORT)
 
     def calculate_confidence(self):
         if len(self.board_recognize_history) >= 2:
@@ -29,7 +31,7 @@ class TicTacToeRobot:
                 return self.confidence
         self.confidence = 1
         return self.confidence
-
+ 
     def myTurn(self):
         return len(self.state_history) % 2 == STARTING
 
@@ -109,9 +111,8 @@ class TicTacToeRobot:
 
                     # Check if it is our turn and if so play
                     if self.myTurn():
-                        print(
-                            "We still need to add some way to interact with the board but the robot would be doing a move now if he could."
-                        )
+                       col, row = best_move
+                       self.TapAgent.move_to_cell(col,row)
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:
