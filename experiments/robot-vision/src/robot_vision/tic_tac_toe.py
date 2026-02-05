@@ -23,6 +23,7 @@ class TicTacToeRobot:
             0  # 0 = game is running, 1 = Triangle won, -1 = circle won, 2 = draw
         )
         self.TapAgent = TicTacToeTapAgent(robot_ip=IP, port=PORT)
+        self.tts = ALProxy("ALTextToSpeech", IP, PORT)
 
     def calculate_confidence(self):
         if len(self.board_recognize_history) >= 2:
@@ -112,6 +113,7 @@ class TicTacToeRobot:
                         # Check if it is our turn and if so play
                         if self.myTurn():
                             print("Executing Move " + str(best_move))
+                            self.tts.say("Executing Move " + str(best_move))
                             row, col = best_move
                             self.TapAgent.request_tap(col, row)
             else:
