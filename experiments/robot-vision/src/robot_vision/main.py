@@ -1,5 +1,5 @@
 # from naoqi import ALProxy
-from config import IP, PORT, IP_2
+from config import IP, PORT, IP_2, IP_3
 #
 # print("hello World")
 #

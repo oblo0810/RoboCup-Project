@@ -1,4 +1,4 @@
-from config import IP, IP_2, PLAYER_TAG, PORT, SERVER_URL
+from config import IP, IP_3, PLAYER_TAG, PORT, SERVER_URL
 
 import sys
 import time
@@ -112,7 +112,7 @@ class TicTacToeRobot:
                         # Check if it is our turn and if so play
                         if self.myTurn():
                             print("Executing Move " + str(best_move))
-                            col, row = best_move
+                            row, col = best_move
                             self.TapAgent.request_tap(col, row)
             else:
                 print("Server Error:", response.status_code, response.text)
