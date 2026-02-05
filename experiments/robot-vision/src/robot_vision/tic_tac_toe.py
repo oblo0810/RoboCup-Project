@@ -31,7 +31,7 @@ class TicTacToeRobot:
                 return self.confidence
         self.confidence = 1
         return self.confidence
- 
+
     def myTurn(self):
         return len(self.state_history) % 2 == STARTING
 
@@ -109,10 +109,11 @@ class TicTacToeRobot:
                     if board not in self.state_history:
                         self.state_history.append(board)
 
-                    # Check if it is our turn and if so play
-                    if self.myTurn():
-                       col, row = best_move
-                       self.TapAgent.request_tap(col,row)
+                        # Check if it is our turn and if so play
+                        if self.myTurn():
+                            print("Executing Move " + str(best_move))
+                            col, row = best_move
+                            self.TapAgent.request_tap(col, row)
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:

@@ -64,7 +64,7 @@ if __name__ == "__main__":
     naoBot = TicTacToeRobot()
     while True:
         # time.sleep(1) # We probably dont need this delay as getting the image already has a 2-3 second delay in itself
-        # naoImage = showNaoImage(IP, PORT)
+        naoImage = showNaoImage(IP, PORT)
         naoBot.classifyNaoImage(IP, PORT)
         if naoBot.game_state != 0:
             # for when the game is draw, or won by either player
