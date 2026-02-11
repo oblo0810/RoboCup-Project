@@ -42,7 +42,10 @@ class TTTSolver:
 def get_move_from_board(board: List[List[int]], player: int = 1):
     board_obj = Board(board)
     solver = TTTSolver(board=board_obj)
-    return tuple(map(int, solver.best_move(player=player)[1]))
+    best_move = solver.best_move(player=player)
+    if best_move[1] is None:
+        return None
+    return tuple(map(int, best_move[1]))
 
 
 def get_game_state_from_board(board: List[List[int]]):
