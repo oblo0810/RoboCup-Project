@@ -13,6 +13,9 @@ from naoqi import ALProxy
 from robot_vision.config import CONFIDENCE_NEEDED, STARTING
 from robot_vision.joint_control.TicTacToeTapAgent import TicTacToeTapAgent
 
+POSITION_MAP_VERTICAL = ["top", "middle", "bottom"]
+POSITION_MAP_HORIZONTAL = ["left", "middle", "right"]
+
 
 class TicTacToeRobot:
     def __init__(self, robot_ip=IP, port=PORT):
@@ -99,23 +102,44 @@ class TicTacToeRobot:
                     print("Board: ", board)
                     self.game_state = game_state
 
-                    if game_state == PLAYER_TAG:
-                        print("I have won!")
-                    elif game_state == -PLAYER_TAG:
-                        print("I have lost")
-                    elif game_state == 2:
-                        print("It is a draw")
+                    # if game_state == PLAYER_TAG:
+                    #     print("I have won!")
+                    #     self.tts.say("I have won, yay.")
+                    # elif game_state == -PLAYER_TAG:
+                    #     print("I have lost")
+                    #     self.tts.say("I have lost, nooo.")
+                    # elif game_state == 2:
+                    #     print("It is a draw")
+                    #     self.tts.say("The game ended in a draw.")
 
                     # Check if the board is in a new state and if so add it to the state history
                     if board not in self.state_history:
                         self.state_history.append(board)
 
+                        if game_state == PLAYER_TAG:
+                            print("I have won!")
+                            self.tts.say("I have won, yay.")
+                        elif game_state == -PLAYER_TAG:
+                            print("I have lost")
+                            self.tts.say("I have lost, nooo.")
+                        elif game_state == 2:
+                            print("It is a draw")
+                            self.tts.say("The game ended in a draw.")
+
                         # Check if it is our turn and if so play
                         if self.myTurn():
                             print("Executing Move " + str(best_move))
-                            self.tts.say("Executing Move " + str(best_move))
+                            self.tts.say(
+                                "I will play my move at "
+                                + POSITION_MAP_VERTICAL[best_move[0]]
+                                + ", "
+                                + POSITION_MAP_HORIZONTAL[best_move[1]]
+                                + "."
+                            )
                             row, col = best_move
                             self.TapAgent.request_tap(col, row)
+                        else:
+                            self.tts.say("It is your turn")
             else:
                 print("Server Error:", response.status_code, response.text)
         except Exception as e:

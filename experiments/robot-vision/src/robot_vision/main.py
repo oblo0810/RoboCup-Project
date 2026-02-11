@@ -73,6 +73,7 @@ if __name__ == "__main__":
             naoBot.classifyNaoImage(ip, port)
             if naoBot.game_state != 0:
                 # for when the game is draw, or won by either player
+                naoBot.TapAgent.shutdown()
                 break
     except KeyboardInterrupt:
         naoBot.TapAgent.shutdown()
