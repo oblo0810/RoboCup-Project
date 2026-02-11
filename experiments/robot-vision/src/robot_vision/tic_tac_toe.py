@@ -15,14 +15,14 @@ from robot_vision.joint_control.TicTacToeTapAgent import TicTacToeTapAgent
 
 
 class TicTacToeRobot:
-    def __init__(self):
+    def __init__(self, robot_ip=IP, port=PORT):
         self.board_recognize_history = []
         self.state_history = []  # holds only "true" states, meaning they have been verified
         self.confidence = 1  # Stores the amount of equivalent boards in a row
         self.game_state = (
             0  # 0 = game is running, 1 = Triangle won, -1 = circle won, 2 = draw
         )
-        self.TapAgent = TicTacToeTapAgent(robot_ip=IP, port=PORT)
+        self.TapAgent = TicTacToeTapAgent(robot_ip=robot_ip, port=port)
         self.tts = ALProxy("ALTextToSpeech", IP, PORT)
 
     def calculate_confidence(self):
