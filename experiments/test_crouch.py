@@ -10,6 +10,8 @@ posture = naoqi.ALProxy("ALRobotPosture", robot_ip, port)
 
 posture.goToPosture("Crouch", 0.3)
 
+motion.setStiffnesses("Body", 1.0)
+
 motion.setStiffnesses("LArm", 0.0)
 motion.setStiffnesses("RArm", 0.0)
 
