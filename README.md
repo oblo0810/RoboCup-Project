@@ -22,4 +22,5 @@
 # Project Architecture
 ![flowchart of project architecture](/presentation/flowchart.png)
 
-# Demonstration
+# Live Presentation
+![video](live_presentation.mp4)
