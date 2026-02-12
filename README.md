@@ -1,16 +1,25 @@
 # Project Setup
 
-1. For some reason you need to do this before being able to use inao. This works for `fish` shell only:
+## Dependencies
 
-```fish
-set -gx PYTHONPATH $PYTHONPATH ~/Documents/Studium/RoboCup/hands_on_nao/pynaoqi/pynaoqi-python2.7-2.1.2.17-linux64/
-```
+- `uv`
+- python2.7
+- The robot script needs `Pillow` and `requests` to be installed into python2.7
 
-2. The project uses python 2.7.18.
-3. You need to run `./hands_on_nao/inao/inao` and pass the IP.
+## VisionTTT Server Setup
 
-## IP
+- The Tic Tac Toe server is in [visionttt](/visionttt/)
 
-```fish
-./inao/inao 192.168.1.118
-```
+1. run `uv sync`
+2. run `uv run visionttt server`
+
+## Robot Script Setup
+
+- The robot script lies in [experiments/robot_vision](experiments/robot-vision)
+- There is a setup script for both `bash` and `fish` shell in there. Adapt these scripts to your setup to run the robot.
+- You can adjust the IP address of the robot in [main.py](/experiments/robot-vision/src/robot_vision/main.py)
+
+# Project Architecture
+![flowchart of project architecture](/presentation/flowchart.png)
+
+# Demonstration
