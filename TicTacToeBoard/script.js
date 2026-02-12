@@ -3,8 +3,8 @@ const gameOverOverlay = document.getElementById("game-over");
 const gameOverTitle = document.getElementById("game-over-title");
 const playAgainBtn = document.getElementById("play-again");
 
-let startingPlayer = -1;
-let currentPlayer = -1;
+let startingPlayer = 1; // triangle starts
+let currentPlayer = 1;
 
 function enterFullscreen() {
   if (!document.fullscreenElement) {
@@ -16,6 +16,17 @@ function enterFullscreen() {
 document.addEventListener("touchstart", enterFullscreen, { once: true });
 document.addEventListener("click", enterFullscreen, { once: true });
 
+document.addEventListener("fullscreenchange", () => {
+  const wrapper = document.getElementById("rotatable");
+
+  if (document.fullscreenElement) {
+    wrapper.classList.add("fullscreen");
+  } else {
+    wrapper.classList.remove("fullscreen");
+  }
+});
+
+
 const board = document.getElementById("board");
 const boardState = [[0,0,0],[0,0,0],[0,0,0]]
 let gameOver = false;
@@ -24,28 +35,86 @@ let winner = 0;
 cells.forEach((cell, index) => {
   cell.className = "cell";
   cell.dataset.filled = "false";
-  cell.addEventListener("click", () => {
-    if (cell.dataset.filled === "true" || gameOver) {
-      return;
-    }
-    const row = Math.floor(index / 3)
-    const col = index % 3
+  document.addEventListener("pointerdown", handleGlobalInput);
+})
 
-    if (currentPlayer === -1) {
-      cell.appendChild(createCircle());
-      boardState[row][col] = -1;
-      currentPlayer = 1;
-    } else if (currentPlayer === 1) {
-      cell.appendChild(createTriangle());
-      boardState[row][col] = 1;
-      currentPlayer = -1;
-    }
-    cell.dataset.filled = "true";
-    console.table(boardState);
-    checkGameState();
-  });
-  board.appendChild(cell);
-});
+function handleGlobalInput(event) {
+  if (gameOver) return;
+
+  let x, y;
+
+  // Detect touch vs mouse
+  if (event.touches && event.touches.length > 0) {
+    x = event.touches[0].clientX;
+    y = event.touches[0].clientY;
+  } else {
+    x = event.clientX;
+    y = event.clientY;
+  }
+
+  // const x = event.clientX;
+  // const y = event.clientY;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+
+  if (document.fullscreenElement) {
+    x = width - x;
+    y = height - y;
+  }
+
+  const col = Math.floor((x / width) * 3);
+  const row = Math.floor((y / height) * 3);
+
+  placeMove(row, col);
+}
+
+function placeMove(row, col) {
+  if (boardState[row][col] !== 0 || gameOver) return;
+
+  const index = row * 3 + col;
+  const cell = cells[index];
+
+  if (currentPlayer === -1) {
+    cell.appendChild(createCircle());
+    boardState[row][col] = -1;
+    currentPlayer = 1;
+  } else {
+    cell.appendChild(createTriangle());
+    boardState[row][col] = 1;
+    currentPlayer = -1;
+  }
+
+  cell.dataset.filled = "true";
+  console.table(boardState);
+  checkGameState();
+}
+
+// cells.forEach((cell, index) => {
+//   cell.className = "cell";
+//   cell.dataset.filled = "false";
+//   cell.addEventListener("click", () => {
+//     if (cell.dataset.filled === "true" || gameOver) {
+//       return;
+//     }
+//     const row = Math.floor(index / 3)
+//     const col = index % 3
+
+//     if (currentPlayer === -1) {
+//       cell.appendChild(createCircle());
+//       boardState[row][col] = -1;
+//       currentPlayer = 1;
+//     } else if (currentPlayer === 1) {
+//       cell.appendChild(createTriangle());
+//       boardState[row][col] = 1;
+//       currentPlayer = -1;
+//     }
+//     cell.dataset.filled = "true";
+//     console.table(boardState);
+//     checkGameState();
+//   });
+//   board.appendChild(cell);
+// });
 
 // ---------- SVG creators ----------
 
@@ -133,13 +202,12 @@ function resetGame() {
   }
 
   gameOver = false;
-  if (startingPlayer === winner || winner === 0) {
-    startingPlayer *= (-1);
-    console.log("Changed the starting Player to: ", startingPlayer);
-  }
+  // if (startingPlayer === winner || winner === 0) {
+  //   startingPlayer *= (-1);
+  //   console.log("Changed the starting Player to: ", startingPlayer);
+  // }
   winner = 0;
   currentPlayer = startingPlayer;
-  console.log("Current Player is: ", currentPlayer);
 
   // reset UI
   cells.forEach(cell => {
